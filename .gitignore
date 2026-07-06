@@ -1,0 +1,6 @@
+# Executables
+tui-pomodoro
+
+# OS / Editor files
+.DS_Store
+*.swp
