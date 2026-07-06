@@ -188,8 +188,8 @@ func (m MainModel) View() string {
 
 	// Dynamic responsiveness based on window width
 	boxInnerWidth := m.Width - 12
-	if boxInnerWidth < 56 {
-		boxInnerWidth = 56
+	if boxInnerWidth < 58 {
+		boxInnerWidth = 58
 	}
 	if boxInnerWidth > 76 {
 		boxInnerWidth = 76
@@ -265,24 +265,45 @@ func (m MainModel) View() string {
 	divider := lipgloss.NewStyle().Foreground(m.Styles.Theme.Muted).Render(strings.Repeat("─", boxInnerWidth))
 	sb.WriteString(divider + "\n\n")
 
-	// Equal Spacing (Space Between) Footer Legend
-	row1Items := []string{
-		m.Styles.HelpKey.Render("[Space]") + " " + m.Styles.HelpDesc.Render("Start/Pause"),
-		m.Styles.HelpKey.Render("[s]") + " " + m.Styles.HelpDesc.Render("Short Break"),
-		m.Styles.HelpKey.Render("[l]") + " " + m.Styles.HelpDesc.Render("Long Break"),
-		m.Styles.HelpKey.Render("[w]") + " " + m.Styles.HelpDesc.Render("Focus"),
+	// Equal Spacing (Space Between) Footer Legend - Standardized 2-Column Grid
+	type ShortcutPair struct {
+		label string
+		key   string
 	}
 
-	row2Items := []string{
-		m.Styles.HelpKey.Render("[n]") + " " + m.Styles.HelpDesc.Render("Skip"),
-		m.Styles.HelpKey.Render("[r]") + " " + m.Styles.HelpDesc.Render("Reset"),
-		m.Styles.HelpKey.Render("[+/-]") + " " + m.Styles.HelpDesc.Render("±1m"),
-		m.Styles.HelpKey.Render("[c]") + " " + m.Styles.HelpDesc.Render("Config"),
-		m.Styles.HelpKey.Render("[q]") + " " + m.Styles.HelpDesc.Render("Quit"),
+	shortcuts := []ShortcutPair{
+		{"Start / Pause", "[Space]"},
+		{"Short Break (Man.)", "[s]"},
+		{"Long Break (Man.)", "[l]"},
+		{"Focus Session (Man.)", "[w]"},
+		{"Skip Stage", "[n]"},
+		{"Reset Timer", "[r]"},
+		{"Adjust Time", "[+/-]"},
+		{"Settings Menu", "[c]"},
+		{"Quit Application", "[q]"},
 	}
 
-	sb.WriteString(FormatSpaceBetween(row1Items, boxInnerWidth) + "\n")
-	sb.WriteString(FormatSpaceBetween(row2Items, boxInnerWidth) + "\n")
+	halfWidth := (boxInnerWidth - 4) / 2
+
+	for i := 0; i < len(shortcuts); i += 2 {
+		leftItem := shortcuts[i]
+		leftStr := FormatSpaceBetween([]string{
+			m.Styles.HelpDesc.Render(leftItem.label),
+			m.Styles.HelpKey.Render(leftItem.key),
+		}, halfWidth)
+
+		var rightStr string
+		if i+1 < len(shortcuts) {
+			rightItem := shortcuts[i+1]
+			rightStr = FormatSpaceBetween([]string{
+				m.Styles.HelpDesc.Render(rightItem.label),
+				m.Styles.HelpKey.Render(rightItem.key),
+			}, halfWidth)
+		}
+
+		fullLine := FormatSpaceBetween([]string{leftStr, rightStr}, boxInnerWidth)
+		sb.WriteString(fullLine + "\n")
+	}
 
 	boxStyle := m.Styles.Box.Width(boxInnerWidth + 4)
 	content := boxStyle.Render(sb.String())
